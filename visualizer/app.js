@@ -124,7 +124,7 @@ json.dumps([[t.from_state, t.to_state] for t in transitions])
     statusText.textContent = "engine.py loaded (fetched, not embedded)";
 
     attachListeners();
-    renderGraph();
+    buildGraph();
     evaluateSelection();
   } catch (err) {
     statusDot.classList.add("is-error");
@@ -183,7 +183,7 @@ json.dumps({
 
   const data = JSON.parse(result);
   renderResult(data, origin, destination);
-  renderGraph(data, origin, destination);
+  updateGraph(data, origin, destination);
 }
 
 // ---------------------------------------------------------------
@@ -273,37 +273,41 @@ function computeLayout(stateIds, transitionPairs) {
   return layout;
 }
 
-function renderGraph(data, origin, destination) {
+// Persistent DOM handles, keyed by state id / edge pair. Built once in
+// buildGraph(). Territory (positions, edges) is invariant across Explorer
+// changes, so the DOM elements that represent it must stay the same
+// elements too -- only their classes are ever touched afterward. This is
+// what lets the CSS transitions on .gnode__circle / .gedge actually play:
+// a freshly created element has nothing to transition from, so tearing
+// down and rebuilding the whole SVG on every Explorer change produced a
+// full-graph flash that looked like the territory itself had changed.
+let NODE_ELEMENTS = {};
+let EDGE_ELEMENTS = {};
+
+function buildGraph() {
   const svg = document.getElementById("graph-svg");
   svg.innerHTML = "";
+  NODE_ELEMENTS = {};
+  EDGE_ELEMENTS = {};
 
   const edgesGroup = document.createElementNS(svg.namespaceURI, "g");
   const nodesGroup = document.createElementNS(svg.namespaceURI, "g");
   svg.appendChild(edgesGroup);
   svg.appendChild(nodesGroup);
 
-  const traversedSet = new Set();
-  if (data && data.traversed) {
-    for (let i = 0; i < data.traversed.length - 1; i++) {
-      traversedSet.add(data.traversed[i] + "->" + data.traversed[i + 1]);
-    }
-  }
-  const selectedPair = origin && destination ? `${origin}->${destination}` : null;
-
   for (const [from, to] of TRANSITION_PAIRS) {
     const p1 = LAYOUT[from];
     const p2 = LAYOUT[to];
     if (!p1 || !p2) continue;
-    const isTraversed = traversedSet.has(`${from}->${to}`) || traversedSet.has(`${to}->${from}`);
-    const isDirectSelected = selectedPair === `${from}->${to}` || selectedPair === `${to}->${from}`;
 
     const line = document.createElementNS(svg.namespaceURI, "line");
     line.setAttribute("x1", p1.x);
     line.setAttribute("y1", p1.y);
     line.setAttribute("x2", p2.x);
     line.setAttribute("y2", p2.y);
-    line.setAttribute("class", "gedge" + (isTraversed ? " is-traversed" : isDirectSelected ? " is-selected" : ""));
+    line.setAttribute("class", "gedge");
     edgesGroup.appendChild(line);
+    EDGE_ELEMENTS[`${from}->${to}`] = line;
   }
 
   for (const id of STATE_IDS) {
@@ -316,6 +320,41 @@ function renderGraph(data, origin, destination) {
     circle.setAttribute("cx", pos.x);
     circle.setAttribute("cy", pos.y);
     circle.setAttribute("r", NODE_R);
+    circle.setAttribute("class", "gnode__circle cat-neutral");
+
+    const label = document.createElementNS(svg.namespaceURI, "text");
+    label.setAttribute("x", pos.x);
+    label.setAttribute("y", pos.y + 5);
+    label.setAttribute("class", "gnode__label");
+    label.textContent = id;
+
+    g.appendChild(circle);
+    g.appendChild(label);
+    nodesGroup.appendChild(g);
+    NODE_ELEMENTS[id] = circle;
+  }
+}
+
+function updateGraph(data, origin, destination) {
+  const traversedSet = new Set();
+  if (data && data.traversed) {
+    for (let i = 0; i < data.traversed.length - 1; i++) {
+      traversedSet.add(data.traversed[i] + "->" + data.traversed[i + 1]);
+    }
+  }
+  const selectedPair = origin && destination ? `${origin}->${destination}` : null;
+
+  for (const [from, to] of TRANSITION_PAIRS) {
+    const line = EDGE_ELEMENTS[`${from}->${to}`];
+    if (!line) continue;
+    const isTraversed = traversedSet.has(`${from}->${to}`) || traversedSet.has(`${to}->${from}`);
+    const isDirectSelected = selectedPair === `${from}->${to}` || selectedPair === `${to}->${from}`;
+    line.setAttribute("class", "gedge" + (isTraversed ? " is-traversed" : isDirectSelected ? " is-selected" : ""));
+  }
+
+  for (const id of STATE_IDS) {
+    const circle = NODE_ELEMENTS[id];
+    if (!circle) continue;
 
     // Category for the currently selected destination comes straight
     // from the engine's result. States that are neither origin nor
@@ -334,21 +373,16 @@ function renderGraph(data, origin, destination) {
       (id === origin ? " is-origin" : "") +
       (id === destination ? " is-destination" : ""));
 
+    const existingTitle = circle.querySelector("title");
     if (catClass === "cat-abyss") {
-      const title = document.createElementNS(svg.namespaceURI, "title");
-      title.textContent = "No path from origin";
-      circle.appendChild(title);
+      if (!existingTitle) {
+        const title = document.createElementNS(circle.namespaceURI, "title");
+        title.textContent = "No path from origin";
+        circle.appendChild(title);
+      }
+    } else if (existingTitle) {
+      existingTitle.remove();
     }
-
-    const label = document.createElementNS(svg.namespaceURI, "text");
-    label.setAttribute("x", pos.x);
-    label.setAttribute("y", pos.y + 5);
-    label.setAttribute("class", "gnode__label");
-    label.textContent = id;
-
-    g.appendChild(circle);
-    g.appendChild(label);
-    nodesGroup.appendChild(g);
   }
 }
 
