@@ -11,6 +11,7 @@
   --bg:         #14140f;
   --bg-panel:   #1b1b14;
   --bg-raised:  #232318;
+  --bg-neutral-node: #2c2c1f;
   --line:       #34331f;
 
   --c-reachable:    #5fb878;
@@ -327,7 +328,7 @@ select:focus-visible {
 }
 
 .gnode__circle.cat-neutral {
-  fill: var(--bg-raised);
+  fill: var(--bg-neutral-node);
   stroke: var(--ink-faint);
 }
 
