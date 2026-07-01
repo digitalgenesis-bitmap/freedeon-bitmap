@@ -284,11 +284,23 @@ function computeLayout(stateIds, transitionPairs) {
 let NODE_ELEMENTS = {};
 let EDGE_ELEMENTS = {};
 
+// Tracks each node's last-rendered category so updateGraph() can tell
+// whether this specific observer-dependent value just changed. Reset in
+// buildGraph() alongside the DOM handles it describes.
+let PREV_CATEGORY = {};
+
+// The first evaluateSelection() after boot establishes initial values —
+// nothing "changed" yet, so it should not pulse. Only user-triggered
+// re-evaluations (Explorer/origin/destination change) should.
+let hasEvaluatedOnce = false;
+
 function buildGraph() {
   const svg = document.getElementById("graph-svg");
   svg.innerHTML = "";
   NODE_ELEMENTS = {};
   EDGE_ELEMENTS = {};
+  PREV_CATEGORY = {};
+  hasEvaluatedOnce = false;
 
   const edgesGroup = document.createElementNS(svg.namespaceURI, "g");
   const nodesGroup = document.createElementNS(svg.namespaceURI, "g");
@@ -332,7 +344,17 @@ function buildGraph() {
     g.appendChild(label);
     nodesGroup.appendChild(g);
     NODE_ELEMENTS[id] = circle;
+    PREV_CATEGORY[id] = "cat-neutral";
   }
+}
+
+// Brief, decaying glow — a brightness pulse, not a shape or position change.
+// Signals "this observer-dependent value changed", never "this node moved".
+function pulseNode(circle) {
+  circle.classList.remove("is-pulsing");
+  circle.getBBox(); // force reflow so the animation can restart
+  circle.classList.add("is-pulsing");
+  circle.addEventListener("animationend", () => circle.classList.remove("is-pulsing"), { once: true });
 }
 
 function updateGraph(data, origin, destination) {
@@ -373,6 +395,11 @@ function updateGraph(data, origin, destination) {
       (id === origin ? " is-origin" : "") +
       (id === destination ? " is-destination" : ""));
 
+    if (hasEvaluatedOnce && catClass !== PREV_CATEGORY[id]) {
+      pulseNode(circle);
+    }
+    PREV_CATEGORY[id] = catClass;
+
     const existingTitle = circle.querySelector("title");
     if (catClass === "cat-abyss") {
       if (!existingTitle) {
@@ -384,6 +411,8 @@ function updateGraph(data, origin, destination) {
       existingTitle.remove();
     }
   }
+
+  hasEvaluatedOnce = true;
 }
 
 function isIsolated(stateId) {

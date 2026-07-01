@@ -304,6 +304,18 @@ select:focus-visible {
   transition: fill 200ms ease, stroke 200ms ease, opacity 200ms ease;
 }
 
+/* Observer-dependent value changed here -- a brightness pulse only.
+   No transform, no radius change: never implies the node moved. */
+@keyframes node-value-pulse {
+  0%   { filter: drop-shadow(0 0 0 var(--ink)); }
+  35%  { filter: drop-shadow(0 0 8px var(--ink)); }
+  100% { filter: drop-shadow(0 0 0 var(--ink)); }
+}
+
+.gnode__circle.is-pulsing {
+  animation: node-value-pulse 550ms ease-out;
+}
+
 .gnode__circle.cat-reachable    { fill: var(--c-reachable);    stroke: var(--c-reachable); }
 .gnode__circle.cat-discoverable { fill: var(--c-discoverable); stroke: var(--c-discoverable); }
 .gnode__circle.cat-connected    { fill: var(--c-connected);    stroke: var(--c-connected); }
