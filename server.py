@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import json
 import os
 
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
 STATE_FILE = "state.json"
 
 VALID_CHAINS = {"bitmap", "bitcoin", "local", "intermesh", "tap"}
