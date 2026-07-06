@@ -19,6 +19,33 @@
 
 const ENGINE_PATH = "./engine.py";
 
+// ---------------------------------------------------------------
+// Presentation-layer name mapping — H001
+// The engine always uses internal identifiers (A, B, C …).
+// These labels are pure display: they never touch the engine,
+// never affect transitions, reachability, or discoverability.
+// To rename a node: change the label here. Nothing else changes.
+// ---------------------------------------------------------------
+const STATE_LABELS = {
+  A: "Genesis",
+  B: "Signal",
+  C: "Memory",
+  D: "Sovereign",
+  E: "Territory",
+  F: "Resonance",
+  G: "Abyss",
+};
+
+const EON_LABELS = {
+  ALPHA: "VOID",
+  BETA:  "SCOUT",
+  GAMMA: "KEEPER",
+};
+
+function displayName(id) {
+  return STATE_LABELS[id] || EON_LABELS[id] || id;
+}
+
 async function loadEngineSource() {
   const response = await fetch(ENGINE_PATH);
   if (!response.ok) {
@@ -139,7 +166,7 @@ function populateSelect(id, options, defaultValue) {
   for (const opt of options) {
     const o = document.createElement("option");
     o.value = opt;
-    o.textContent = opt;
+    o.textContent = displayName(opt);
     if (defaultValue && opt === defaultValue) o.selected = true;
     el.appendChild(o);
   }
@@ -214,7 +241,7 @@ function renderResult(data, origin, destination) {
 
   const cat = categoryFor(data.exists_path, data.can_reach, data.can_discover);
   const catEl = document.getElementById("r-category");
-  catEl.textContent = `${destination} — ${CATEGORY_LABEL[cat]}`;
+  catEl.textContent = `${displayName(destination)} — ${CATEGORY_LABEL[cat]}`;
   catEl.style.color = `var(--c-${cat === "discoverable" ? "discoverable" : cat})`;
 }
 
@@ -337,8 +364,9 @@ function buildGraph() {
     const label = document.createElementNS(svg.namespaceURI, "text");
     label.setAttribute("x", pos.x);
     label.setAttribute("y", pos.y + 5);
-    label.setAttribute("class", "gnode__label");
-    label.textContent = id;
+    const name = displayName(id);
+    label.setAttribute("class", "gnode__label" + (name.length > 6 ? " gnode__label--long" : ""));
+    label.textContent = name;
 
     g.appendChild(circle);
     g.appendChild(label);

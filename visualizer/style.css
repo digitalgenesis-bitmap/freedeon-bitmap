@@ -355,6 +355,10 @@ select:focus-visible {
   pointer-events: none;
 }
 
+.gnode__label--long {
+  font-size: 10px;
+}
+
 .gedge {
   stroke: var(--c-existing);
   stroke-width: 1.5;
