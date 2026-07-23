@@ -1,0 +1,40 @@
+{
+  "artifact": "Freedeon Genesis Artifact",
+  "version": "0.1",
+  "status": "candidate-reviewed",
+  "territory": {
+    "bitmap": "507999.bitmap",
+    "block_height": 507999,
+    "parcels": 3510,
+    "hood": 251,
+    "bitmap_inscription_id": "2505f63d9bf8aad28ddfc7b6dc49e0fa38a3196f7d159f29235585d3fd6958d0i0",
+    "sat": 1931628970942295,
+    "satpoint_observed_2026_07_23": "efb7243bc3ae754bb88110d9a633111473c043d7501c91eb686bc59c46c45edc:2:0",
+    "address_observed_2026_07_23": "bc1p6plt6l3ysqjesanxew6vgjkmvdlzrpg3f0f7g02yxtqnf9y9tw2szjj7ku",
+    "prior_reinscriptions_observed": 0
+  },
+  "file": {
+    "path": "index-onchain.html",
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 29280,
+    "sha256": "177e29dbaaf7cb10440535b4da29cd669332a336779dd96f0b0a408d4909775f",
+    "external_dependencies": 0,
+    "declared_outbound_requests": 0
+  },
+  "verification": {
+    "static_audit": "PASS",
+    "browser_cases": 147,
+    "boolean_results_compared": 441,
+    "python_reference_parity": "PASS",
+    "ord_content_path_simulation": "PASS"
+  },
+  "evidence_claim_if_inscribed_as_reinscription": "A single self-contained interactive Freedeon model is stored as a reinscription on the same satoshi as the canonical 507999.bitmap declaration and executes in a modern browser without external application resources.",
+  "not_demonstrated": [
+    "autonomous cognition",
+    "durable or distributed memory",
+    "sovereignty",
+    "continuous execution",
+    "Myceleon Mesh integration",
+    "Bitmap.land Directory, Bulletin, Signal or Seat compatibility"
+  ]
+}
